@@ -1,0 +1,28 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "RemoteKeys: Launch",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}\\bin\\Debug\\net10.0\\RemoteKeys.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "stopAtEntry": false,
+      "console": "integratedTerminal",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "RemoteKeys__Password": "${input:remoteKeysPassword}"
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "id": "remoteKeysPassword",
+      "type": "promptString",
+      "description": "RemoteKeys Basic Auth password (at least 16 characters)",
+      "password": true
+    }
+  ]
+}

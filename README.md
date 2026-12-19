@@ -21,6 +21,10 @@ The server exits with an error if the password or key configuration is missing o
 
 If Windows Firewall prompts, allow access only on the private network profile. Do not port-forward this server or expose it to the internet.
 
+## VS Code
+
+Use **Terminal → Run Task** to run `build` or `clean`. Press **F5** and choose `RemoteKeys: Launch` to build and start the app under the debugger; VS Code prompts for the Basic Auth password for that debug session without saving it in the project.
+
 ## HTTP security note
 
 HTTP Basic Auth does not encrypt credentials or requests. Anyone able to observe traffic on the network may recover the password. This setup assumes a trusted local network; use HTTPS before relying on it on an untrusted network. The server requires same-origin requests for key actions and accepts no key names outside the configured allowlist.
