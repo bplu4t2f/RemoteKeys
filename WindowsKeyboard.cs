@@ -4,14 +4,16 @@ using System.Runtime.InteropServices;
 internal static class WindowsKeyboard
 {
     private const uint InputKeyboard = 1;
+    private const uint ExtendedKey = 0x0001;
     private const uint KeyUp = 0x0002;
 
-    public static void SendKey(ushort virtualKey)
+    public static void SendKey(ushort virtualKey, bool isExtended = false)
     {
+        var flags = isExtended ? ExtendedKey : 0;
         var events = new[]
         {
-            CreateInput(virtualKey, 0),
-            CreateInput(virtualKey, KeyUp)
+            CreateInput(virtualKey, flags),
+            CreateInput(virtualKey, flags | KeyUp)
         };
 
         var inserted = SendInput((uint)events.Length, events, Marshal.SizeOf<Input>());
@@ -23,7 +25,7 @@ internal static class WindowsKeyboard
         var error = Marshal.GetLastWin32Error();
         if (inserted == 1)
         {
-            var release = new[] { CreateInput(virtualKey, KeyUp) };
+            var release = new[] { CreateInput(virtualKey, flags | KeyUp) };
             if (SendInput(1, release, Marshal.SizeOf<Input>()) != 1)
             {
                 error = Marshal.GetLastWin32Error();

@@ -8,7 +8,7 @@ internal sealed class MainForm : Form
     private readonly TextBox _username = new();
     private readonly TextBox _password = new();
     private readonly TextBox _allowedHosts = new();
-    private readonly List<CheckBox> _keyOptions = [];
+    private readonly List<(CheckBox Option, string Key)> _keyOptions = [];
     private readonly Label _serverStatus = new();
     private readonly Label _clientCount = new();
     private readonly DataGridView _clientsGrid = new();
@@ -104,7 +104,30 @@ internal sealed class MainForm : Form
                 AutoSize = true,
                 Margin = new Padding(0, 0, 16, 8)
             };
-            _keyOptions.Add(option);
+            _keyOptions.Add((option, key));
+            keysPanel.Controls.Add(option);
+        }
+
+        (string Key, string Label)[] mediaKeys =
+        [
+            ("MediaPlayPause", "Play/Pause"),
+            ("MediaStop", "Stop"),
+            ("MediaNext", "Next"),
+            ("MediaPrevious", "Previous"),
+            ("VolumeUp", "Volume Up"),
+            ("VolumeDown", "Volume Down"),
+            ("VolumeMute", "Mute")
+        ];
+        foreach (var (key, label) in mediaKeys)
+        {
+            var option = new CheckBox
+            {
+                Text = label,
+                Checked = enabledKeys.Contains(key),
+                AutoSize = true,
+                Margin = new Padding(0, 0, 16, 8)
+            };
+            _keyOptions.Add((option, key));
             keysPanel.Controls.Add(option);
         }
 
@@ -287,7 +310,7 @@ internal sealed class MainForm : Form
         _username.Text,
         _password.Text,
         _allowedHosts.Text,
-        _keyOptions.Where(option => option.Checked).Select(option => option.Text).ToArray(),
+        _keyOptions.Where(item => item.Option.Checked).Select(item => item.Key).ToArray(),
         _serverUrl);
 
     private void SetServerStatus(string text, Color color)

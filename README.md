@@ -6,7 +6,7 @@ A .NET 10 Windows desktop application that serves a phone-friendly web page and 
 
 Launch Remote Keys, enter a username and a password of at least 16 characters, choose allowed client IP addresses and keys, then select **Save settings and start server**. By default, the server listens on port 5080 on all IPv4 interfaces; the existing `RemoteKeys:Url` setting in `appsettings.json` can change the listening URL. Later changes to GUI settings are applied by saving and restarting the server from the GUI.
 
-Settings are stored in the current user's roaming application data. The password is encrypted with Windows DPAPI for that user. Allowed hosts are client IP addresses (one per line); `*` allows any client. Only selected function keys from F1 through F24 are accepted. The connected-clients list shows each IP address that made an HTTP request within the last 15 seconds.
+Settings are stored in the current user's roaming application data. The password is encrypted with Windows DPAPI for that user. Allowed hosts are client IP addresses (one per line); `*` allows any client. Select any combination of F1 through F24 and the media keys Play/Pause, Stop, Next, Previous, Volume Up, Volume Down, and Mute. The connected-clients list shows each IP address that made an HTTP request within the last 15 seconds.
 
 Open `http://<server-lan-ip>:5080` on the phone and authenticate with the configured username and password. The app must remain open in the logged-in Windows user's session; keys are sent to whichever application is currently focused.
 

@@ -1,5 +1,14 @@
 const keyContainer = document.querySelector("#keys");
 const statusMessage = document.querySelector("#status");
+const keyLabels = {
+  MEDIAPLAYPAUSE: "Play/Pause",
+  MEDIASTOP: "Stop",
+  MEDIANEXT: "Next",
+  MEDIAPREVIOUS: "Previous",
+  VOLUMEUP: "Volume Up",
+  VOLUMEDOWN: "Volume Down",
+  VOLUMEMUTE: "Mute"
+};
 
 async function loadKeys() {
   try {
@@ -19,14 +28,19 @@ async function loadKeys() {
 function createKeyButton(key) {
   const button = document.createElement("button");
   button.type = "button";
-  button.textContent = key;
+  button.textContent = getKeyLabel(key);
   button.addEventListener("click", () => sendKey(key, button));
   return button;
 }
 
+function getKeyLabel(key) {
+  return keyLabels[key] ?? key;
+}
+
 async function sendKey(key, button) {
   button.disabled = true;
-  statusMessage.textContent = `Sending ${key}…`;
+  const label = getKeyLabel(key);
+  statusMessage.textContent = `Sending ${label}…`;
 
   try {
     const response = await fetch(`/api/keys/${encodeURIComponent(key)}`, {
@@ -37,9 +51,9 @@ async function sendKey(key, button) {
       throw new Error(`Server returned ${response.status}`);
     }
 
-    statusMessage.textContent = `${key} sent.`;
+    statusMessage.textContent = `${label} sent.`;
   } catch (error) {
-    statusMessage.textContent = `Could not send ${key}: ${error.message}`;
+    statusMessage.textContent = `Could not send ${label}: ${error.message}`;
   } finally {
     button.disabled = false;
   }

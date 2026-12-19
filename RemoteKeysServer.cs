@@ -30,15 +30,15 @@ internal sealed class RemoteKeysServer
             throw new InvalidOperationException(validationError);
         }
 
-        var configuredKeys = new Dictionary<string, ushort>(StringComparer.OrdinalIgnoreCase);
+        var configuredKeys = new Dictionary<string, (ushort VirtualKey, bool IsExtended)>(StringComparer.OrdinalIgnoreCase);
         foreach (var key in settings.Keys)
         {
-            if (!TryGetFunctionKey(key, out var virtualKey))
+            if (!TryGetConfiguredKey(key, out var virtualKey, out var isExtended))
             {
-                throw new InvalidOperationException($"Unsupported configured key '{key}'. Only F1 through F24 are supported.");
+                throw new InvalidOperationException($"Unsupported configured key '{key}'.");
             }
 
-            if (!configuredKeys.TryAdd(key.ToUpperInvariant(), virtualKey))
+            if (!configuredKeys.TryAdd(key.ToUpperInvariant(), (virtualKey, isExtended)))
             {
                 throw new InvalidOperationException($"Duplicate configured key '{key}'.");
             }
@@ -104,14 +104,14 @@ internal sealed class RemoteKeysServer
                 return Results.StatusCode(StatusCodes.Status403Forbidden);
             }
 
-            if (!configuredKeys.TryGetValue(key, out var virtualKey))
+            if (!configuredKeys.TryGetValue(key, out var configuredKey))
             {
                 return Results.NotFound();
             }
 
             try
             {
-                WindowsKeyboard.SendKey(virtualKey);
+                WindowsKeyboard.SendKey(configuredKey.VirtualKey, configuredKey.IsExtended);
                 return Results.NoContent();
             }
             catch (Win32Exception exception)
@@ -147,20 +147,53 @@ internal sealed class RemoteKeysServer
         }
     }
 
-    internal static bool TryGetFunctionKey(string key, out ushort virtualKey)
+    internal static bool TryGetConfiguredKey(string key, out ushort virtualKey, out bool isExtended)
     {
         virtualKey = 0;
-        if (string.IsNullOrEmpty(key) ||
-            key.Length is < 2 or > 3 ||
-            (key[0] != 'F' && key[0] != 'f') ||
-            key.AsSpan(1).ContainsAnyExceptInRange('0', '9') ||
-            !int.TryParse(key.AsSpan(1), out var number) ||
-            number is < 1 or > 24)
+        isExtended = false;
+        if (string.IsNullOrEmpty(key))
         {
             return false;
         }
 
-        virtualKey = (ushort)(0x70 + number - 1);
+        if (key.Length is >= 2 and <= 3 &&
+            (key[0] == 'F' || key[0] == 'f') &&
+            !key.AsSpan(1).ContainsAnyExceptInRange('0', '9') &&
+            int.TryParse(key.AsSpan(1), out var number) &&
+            number is >= 1 and <= 24)
+        {
+            virtualKey = (ushort)(0x70 + number - 1);
+            return true;
+        }
+
+        switch (key.ToUpperInvariant())
+        {
+            case "MEDIAPLAYPAUSE":
+                virtualKey = 0xB3;
+                break;
+            case "MEDIASTOP":
+                virtualKey = 0xB2;
+                break;
+            case "MEDIANEXT":
+                virtualKey = 0xB0;
+                break;
+            case "MEDIAPREVIOUS":
+                virtualKey = 0xB1;
+                break;
+            case "VOLUMEUP":
+                virtualKey = 0xAF;
+                break;
+            case "VOLUMEDOWN":
+                virtualKey = 0xAE;
+                break;
+            case "VOLUMEMUTE":
+                virtualKey = 0xAD;
+                break;
+            default:
+                return false;
+        }
+
+        isExtended = true;
         return true;
     }
 

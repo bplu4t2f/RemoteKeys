@@ -41,10 +41,10 @@ internal sealed record RemoteKeysSettings(
         }
 
         if (settings.Keys.Count == 0 ||
-            settings.Keys.Any(key => !RemoteKeysServer.TryGetFunctionKey(key, out _)) ||
+            settings.Keys.Any(key => !RemoteKeysServer.TryGetConfiguredKey(key, out _, out _)) ||
             settings.Keys.Distinct(StringComparer.OrdinalIgnoreCase).Count() != settings.Keys.Count)
         {
-            return "Select at least one unique function key from F1 through F24.";
+            return "Select at least one unique supported key.";
         }
 
         return string.Empty;
