@@ -24,6 +24,38 @@
         "${workspaceFolder}\\RemoteKeys.csproj"
       ],
       "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "publish release (Windows x64)",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "publish",
+        "${workspaceFolder}\\RemoteKeys.csproj",
+        "--configuration",
+        "Release",
+        "--runtime",
+        "win-x64",
+        "--self-contained",
+        "false",
+        "--output",
+        "${workspaceFolder}\\artifacts\\publish\\win-x64"
+      ],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "package GitHub release (Windows x64)",
+      "type": "process",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-NonInteractive",
+        "-Command",
+        "$version = (& dotnet msbuild '${workspaceFolder}\\RemoteKeys.csproj' -getProperty:Version | Out-String).Trim(); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; if ([string]::IsNullOrWhiteSpace($version)) { throw 'Could not determine application version' }; Compress-Archive -Path '${workspaceFolder}\\artifacts\\publish\\win-x64\\*' -DestinationPath ('${workspaceFolder}\\artifacts\\RemoteKeys-' + $version + '-win-x64.zip') -Force"
+      ],
+      "dependsOn": "publish release (Windows x64)",
+      "dependsOrder": "sequence",
+      "problemMatcher": []
     }
   ]
 }

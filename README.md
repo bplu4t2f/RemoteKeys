@@ -23,7 +23,11 @@ If Windows Firewall prompts, allow access only on the private network profile. D
 
 ## VS Code
 
-Use **Terminal → Run Task** to run `build` or `clean`. Press **F5** and choose `RemoteKeys: Launch` to build and start the app under the debugger; VS Code prompts for the Basic Auth password for that debug session without saving it in the project.
+Use **Terminal → Run Task** to run `build` or `clean`. Run `package GitHub release (Windows x64)` to create a framework-dependent Windows x64 release archive named `artifacts/RemoteKeys-<version>-win-x64.zip`. The target computer must have the .NET 10 ASP.NET Core Runtime installed. Press **F5** and choose `RemoteKeys: Launch` to build and start the app under the debugger; VS Code prompts for the Basic Auth password for that debug session without saving it in the project.
+
+## Versioning
+
+Set the application version in the `<Version>` property in `RemoteKeys.csproj` (for example, `1.2.3` or `1.2.3-beta.1`) before creating a release. This sets the .NET application version and is used in the archive name, such as `RemoteKeys-1.2.3-win-x64.zip`.
 
 ## HTTP security note
 
