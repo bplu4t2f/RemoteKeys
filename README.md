@@ -10,6 +10,8 @@ Settings are stored in the current user's roaming application data. The password
 
 Open `http://<server-lan-ip>:5080` on the phone and authenticate with the configured username and password. The app must remain open in the logged-in Windows user's session; keys are sent to whichever application is currently focused.
 
+For games that do not respond to simulated keys, the **Input experiments** options let you try scan-code injection and a 50 ms key hold. These are off by default. Test them independently; scan-code mode may not support media keys, which do not always have a keyboard scan code. Some games ignore injected input regardless, and elevated games may require Remote Keys to run at the same integrity level.
+
 If Windows Firewall prompts, allow access only on the private network profile. Do not port-forward this server or expose it to the internet.
 
 ## VS Code

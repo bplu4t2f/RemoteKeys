@@ -8,6 +8,8 @@ internal sealed class MainForm : Form
     private readonly TextBox _username = new();
     private readonly TextBox _password = new();
     private readonly TextBox _allowedHosts = new();
+    private readonly CheckBox _useScanCodeInput = new();
+    private readonly CheckBox _holdKeysForGames = new();
     private readonly List<(CheckBox Option, string Key)> _keyOptions = [];
     private readonly Label _serverStatus = new();
     private readonly Label _clientCount = new();
@@ -132,6 +134,18 @@ internal sealed class MainForm : Form
         }
 
         content.Controls.Add(keysPanel);
+
+        AddSectionTitle(content, "Input experiments");
+        _useScanCodeInput.Text = "Use scan-code input (experimental)";
+        _useScanCodeInput.Checked = settings.UseScanCodeInput;
+        _useScanCodeInput.AutoSize = true;
+        _useScanCodeInput.Margin = new Padding(0, 0, 0, 8);
+        content.Controls.Add(_useScanCodeInput);
+        _holdKeysForGames.Text = "Hold each key for 50 ms (experimental)";
+        _holdKeysForGames.Checked = settings.HoldKeysForGames;
+        _holdKeysForGames.AutoSize = true;
+        _holdKeysForGames.Margin = new Padding(0, 0, 0, 15);
+        content.Controls.Add(_holdKeysForGames);
 
         _saveButton.Text = "Save settings and start server";
         _saveButton.AutoSize = true;
@@ -311,7 +325,9 @@ internal sealed class MainForm : Form
         _password.Text,
         _allowedHosts.Text,
         _keyOptions.Where(item => item.Option.Checked).Select(item => item.Key).ToArray(),
-        _serverUrl);
+        _serverUrl,
+        _useScanCodeInput.Checked,
+        _holdKeysForGames.Checked);
 
     private void SetServerStatus(string text, Color color)
     {

@@ -12,7 +12,9 @@ internal sealed record RemoteKeysSettings(
     string Password,
     string AllowedHosts,
     IReadOnlyList<string> Keys,
-    string ServerUrl)
+    string ServerUrl,
+    bool UseScanCodeInput = false,
+    bool HoldKeysForGames = false)
 {
     public static string Validate(RemoteKeysSettings settings)
     {
@@ -122,7 +124,9 @@ internal static class SettingsStore
                 UnprotectPassword(stored.ProtectedPassword),
                 stored.AllowedHosts,
                 stored.Keys,
-                stored.ServerUrl ?? serverUrl);
+                stored.ServerUrl ?? serverUrl,
+                stored.UseScanCodeInput,
+                stored.HoldKeysForGames);
         }
 
         return new RemoteKeysSettings(
@@ -145,7 +149,9 @@ internal static class SettingsStore
             ProtectPassword(settings.Password),
             settings.AllowedHosts,
             settings.Keys,
-            settings.ServerUrl);
+            settings.ServerUrl,
+            settings.UseScanCodeInput,
+            settings.HoldKeysForGames);
         File.WriteAllText(temporaryPath, JsonSerializer.Serialize(stored, JsonOptions));
         File.Move(temporaryPath, SettingsPath, overwrite: true);
     }
@@ -215,7 +221,9 @@ internal static class SettingsStore
         string ProtectedPassword,
         string AllowedHosts,
         IReadOnlyList<string> Keys,
-        string? ServerUrl);
+        string? ServerUrl,
+        bool UseScanCodeInput = false,
+        bool HoldKeysForGames = false);
 
     [DllImport("Crypt32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
     [return: MarshalAs(UnmanagedType.Bool)]

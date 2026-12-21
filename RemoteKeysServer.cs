@@ -111,13 +111,27 @@ internal sealed class RemoteKeysServer
 
             try
             {
-                WindowsKeyboard.SendKey(configuredKey.VirtualKey, configuredKey.IsExtended);
+                WindowsKeyboard.SendKey(
+                    configuredKey.VirtualKey,
+                    configuredKey.IsExtended,
+                    settings.UseScanCodeInput,
+                    settings.HoldKeysForGames);
                 return Results.NoContent();
             }
             catch (Win32Exception exception)
             {
                 logger.LogError(exception, "Windows could not send configured key {Key}.", key);
                 return Results.Problem("Windows could not send the key.", statusCode: StatusCodes.Status500InternalServerError);
+            }
+            catch (InvalidOperationException exception)
+            {
+                logger.LogError(exception, "Windows could not map configured key {Key} to a scan code.", key);
+                return Results.Problem("Windows could not map the key to a scan code.", statusCode: StatusCodes.Status500InternalServerError);
+            }
+            catch (AggregateException exception)
+            {
+                logger.LogError(exception, "Windows could not release configured key {Key}.", key);
+                return Results.Problem("Windows could not release the key.", statusCode: StatusCodes.Status500InternalServerError);
             }
         });
 
